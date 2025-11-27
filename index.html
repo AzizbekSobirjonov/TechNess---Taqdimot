@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechNess - Taqdimot</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Arial', sans-serif;
+  background: #000;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  height: 100vh;
+}
+
+.carousel-container {
+  width: 100%;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+.carousel {
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  position: relative;
+  background: #000;
+  touch-action: pan-y;
+}
+
+.carousel-track {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.3s ease-out;
+  height: 100%;
+}
+
+.item {
+  min-height: 100vh;
+  height: 90vh;
+  width: 100%;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.item img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  background: #000;
+}
+.indicators {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 10;
+}
+
+.indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.indicator.active {
+  background: white;
+  transform: scale(1.3);
+}
+
+.scroll-hint {
+  position: absolute;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  font-size: 14px;
+  opacity: 0.7;
+  z-index: 10;
+  text-align: center;
+  animation: fadeInOut 2s infinite;
+}
+
+@keyframes fadeInOut {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+@media (max-width: 768px) {
+  .scroll-hint {
+    font-size: 12px;
+    bottom: 70px;
+  }
+}
+</style>
+</head>
+<body>
+<div class="carousel-container">
+  <div class="carousel">
+    <div class="carousel-track">
+      <div class="item">
+        <img src="image.png" alt="rasm">
+      </div>
+      <div class="item">
+        <img src="image copy 3.png" alt="rasm">
+      </div>
+      <div class="item">
+        <img src="image copy 4.png" alt="rasm">
+      </div>
+      <div class="item">
+        <img src="image copy 2.png" alt="rasm">
+      </div>
+      <div class="item">
+        <img src="image copy 5.png" alt="rasm">
+      </div>
+      <div class="item">
+        <img src="image copy 6.png" alt="rasm">
+      </div>
+      <div class="item">
+        <img src="image copy 7.png" alt="rasm">
+      </div>
+    </div>
+    <div class="indicators"></div>
+  </div>
+</div>
+
+<script>
+const carousel = document.querySelector('.carousel-track');
+const carouselContainer = document.querySelector('.carousel');
+const items = document.querySelectorAll('.item');
+const indicatorsContainer = document.querySelector('.indicators');
+
+let currentIndex = 0;
+const totalItems = items.length;
+let isScrolling = false;
+let touchStartY = 0;
+let touchEndY = 0;
+
+// Create indicators
+items.forEach((_, index) => {
+  const indicator = document.createElement('div');
+  indicator.classList.add('indicator');
+  if (index === 0) indicator.classList.add('active');
+  indicator.addEventListener('click', () => goToSlide(index));
+  indicatorsContainer.appendChild(indicator);
+});
+
+const indicators = document.querySelectorAll('.indicator');
+
+function updateCarousel() {
+  // Update indicators
+  indicators.forEach((indicator, index) => {
+    indicator.classList.remove('active');
+    if (index === currentIndex) {
+      indicator.classList.add('active');
+    }
+  });
+  
+  // Move carousel vertically
+  carousel.style.transform = `translateY(-${currentIndex * 100}vh)`;
+}
+
+function nextSlide() {
+  if (currentIndex < totalItems - 1) {
+    currentIndex++;
+    updateCarousel();
+  }
+}
+
+function prevSlide() {
+  if (currentIndex > 0) {
+    currentIndex--;
+    updateCarousel();
+  }
+}
+
+function goToSlide(index) {
+  currentIndex = index;
+  updateCarousel();
+}
+
+// Mouse wheel scroll
+carouselContainer.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  
+  if (isScrolling) return;
+  isScrolling = true;
+  
+  if (e.deltaY > 0) {
+    nextSlide();
+  } else {
+    prevSlide();
+  }
+  
+  setTimeout(() => {
+    isScrolling = false;
+  }, 300);
+}, { passive: false });
+
+// Touch events for mobile swipe
+carouselContainer.addEventListener('touchstart', (e) => {
+  touchStartY = e.touches[0].clientY;
+}, { passive: true });
+
+carouselContainer.addEventListener('touchmove', (e) => {
+  touchEndY = e.touches[0].clientY;
+}, { passive: true });
+
+carouselContainer.addEventListener('touchend', () => {
+  if (isScrolling) return;
+  
+  const swipeDistance = touchStartY - touchEndY;
+  const minSwipeDistance = 50;
+  
+  if (Math.abs(swipeDistance) > minSwipeDistance) {
+    isScrolling = true;
+    
+    if (swipeDistance > 0) {
+      // Swiped up
+      nextSlide();
+    } else {
+      // Swiped down
+      prevSlide();
+    }
+    
+    setTimeout(() => {
+      isScrolling = false;
+    }, 300);
+  }
+});
+
+// Keyboard navigation
+document.addEventListener('keydown', (e) => {
+  if (isScrolling) return;
+  
+  if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    prevSlide();
+    isScrolling = true;
+    setTimeout(() => { isScrolling = false; }, 300);
+  }
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    nextSlide();
+    isScrolling = true;
+    setTimeout(() => { isScrolling = false; }, 300);
+  }
+});
+
+// Auto-play
+let autoplayInterval = setInterval(nextSlide, 5000);
+
+// Pause autoplay on hover/touch
+carouselContainer.addEventListener('mouseenter', () => {
+  clearInterval(autoplayInterval);
+});
+
+carouselContainer.addEventListener('mouseleave', () => {
+  autoplayInterval = setInterval(nextSlide, 5000);
+});
+
+carouselContainer.addEventListener('touchstart', () => {
+  clearInterval(autoplayInterval);
+}, { once: false });
+</script>
+</body>
+</html>
